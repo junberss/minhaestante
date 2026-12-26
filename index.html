@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minha Estante — Diário de Leituras</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            paper: {
+              50: '#FAF8F5',
+              100: '#F3EFE9',
+              200: '#E7E0D5',
+              300: '#D4C8B8',
+            },
+            petrol: {
+              50: '#EFF6F6',
+              100: '#D5E7E8',
+              500: '#2A6F76',
+              600: '#21585E',
+              700: '#1B464B',
+              800: '#143539',
+              900: '#0E2427',
+            },
+            amberwarm: {
+              400: '#E59F3E',
+              500: '#D4842A',
+              600: '#B56B1C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-paper-50 text-stone-800 dark:bg-stone-950 dark:text-stone-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- Barra de Navegação Superior -->
+  <header class="sticky top-0 z-30 bg-paper-50/90 dark:bg-stone-950/90 backdrop-blur-md border-b border-paper-200 dark:border-stone-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-petrol-600 text-paper-50 flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-stone-900 dark:text-paper-50 leading-none">Minha Estante</h1>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5 hidden sm:block">Seu histórico visual de leituras</p>
+        </div>
+      </div>
+
+      <!-- Ações do Topo -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Exportar JSON -->
+        <button id="btnExport" type="button" title="Exportar backup JSON" class="p-2.5 rounded-xl border border-paper-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:bg-paper-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition shadow-sm flex items-center gap-1.5 text-xs font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden md:inline">Exportar</span>
+        </button>
+
+        <!-- Importar JSON -->
+        <label for="inputImport" title="Importar backup JSON" class="cursor-pointer p-2.5 rounded-xl border border-paper-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:bg-paper-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition shadow-sm flex items-center gap-1.5 text-xs font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden md:inline">Importar</span>
+          <input id="inputImport" type="file" accept="application/json" class="hidden" />
+        </label>
+
+        <!-- Alternar Tema -->
+        <button id="btnTheme" type="button" title="Alternar tema claro/escuro" class="p-2.5 rounded-xl border border-paper-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:bg-paper-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition shadow-sm">
+          <svg class="w-4 h-4 hidden dark:block text-amberwarm-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-petrol-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <!-- Botão Adicionar Livro -->
+        <button id="btnAddBook" type="button" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-petrol-600 hover:bg-petrol-700 active:scale-[0.98] text-white text-sm font-medium shadow-sm transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden sm:inline">Adicionar livro</span>
+          <span class="sm:hidden">Novo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Painel de Estatísticas -->
+    <section aria-label="Estatísticas de leitura" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+      <div class="bg-white dark:bg-stone-900 border border-paper-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">Total lidos</p>
+          <p id="statTotal" class="font-serif text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-paper-50 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-petrol-50 dark:bg-petrol-900/40 text-petrol-600 dark:text-petrol-100 hidden sm:flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-stone-900 border border-paper-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">Lidos em <span id="statYearLabel">2026</span></p>
+          <p id="statCurrentYear" class="font-serif text-2xl sm:text-3xl font-semibold text-amberwarm-600 dark:text-amberwarm-400 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amberwarm-600 dark:text-amberwarm-400 hidden sm:flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-stone-900 border border-paper-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">Anos registrados</p>
+          <p id="statYears" class="font-serif text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-paper-50 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-paper-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hidden sm:flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-stone-900 border border-paper-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">Média geral</p>
+          <p id="statAvgRating" class="font-serif text-2xl sm:text-3xl font-semibold text-amberwarm-600 dark:text-amberwarm-400 mt-1">—</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amberwarm-500 hidden sm:flex items-center justify-center">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Busca, Filtros e Visualização -->
+    <section class="bg-white dark:bg-stone-900 border border-paper-200 dark:border-stone-800 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row gap-3">
+        <!-- Busca -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="Buscar por título ou autor..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-paper-50 dark:bg-stone-950 border border-paper-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-petrol-500/40 focus:border-petrol-500 transition" />
+        </div>
+
+        <!-- Filtros e Ordenação -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+          <select id="filterYear" aria-label="Filtrar por ano" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-stone-950 border border-paper-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-petrol-500/40">
+            <option value="all">Todos os anos</option>
+          </select>
+
+          <select id="sortOrder" aria-label="Ordenar livros" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-stone-950 border border-paper-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-petrol-500/40">
+            <option value="year_desc">Mais recentes primeiro</option>
+            <option value="year_asc">Mais antigos primeiro</option>
+            <option value="title_asc">Título (A–Z)</option>
+            <option value="rating_desc">Melhor avaliados</option>
+          </select>
+
+          <!-- Alternar Modo de Visualização -->
+          <div class="flex items-center bg-paper-100 dark:bg-stone-950 border border-paper-200 dark:border-stone-800 p-1 rounded-xl shrink-0">
+            <button id="viewGrid" type="button" title="Visualização em grade" class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-white shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+              <span class="hidden lg:inline">Grade</span>
+            </button>
+            <button id="viewByYear" type="button" title="Agrupar por ano" class="px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              <span class="hidden lg:inline">Por ano</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galeria de Livros -->
+    <section id="booksContainer" aria-live="polite" class="min-h-[300px]">
+      <!-- Renderizado dinamicamente via JS -->
+    </section>
+  </main>
+
+  <!-- Rodapé Discreto -->
+  <footer class="border-t border-paper-200 dark:border-stone-800 py-6 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
+      <p>Minha Estante • Todos os dados ficam salvos localmente no seu navegador.</p>
+      <p>Use <span class="font-medium text-stone-700 dark:text-stone-300">Exportar</span> para criar um backup da sua coleção.</p>
+    </div>
+  </footer>
+
+  <!-- Modal: Adicionar / Editar Livro -->
+  <div id="bookModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-white dark:bg-stone-900 border border-paper-200 dark:border-stone-800 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto transform transition-all">
+      <div class="px-6 py-4 border-b border-paper-200 dark:border-stone-800 flex items-center justify-between bg-paper-50/70 dark:bg-stone-900">
+        <h2 id="modalTitle" class="font-serif text-xl font-semibold text-stone-900 dark:text-paper-50">Adicionar novo livro</h2>
+        <button id="closeBookModal" type="button" aria-label="Fechar modal" class="p-2 rounded-xl text-stone-500 hover:bg-paper-200/70 dark:hover:bg-stone-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="bookForm" novalidate class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="bookId" />
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <!-- Prévia da Capa -->
+          <div class="md:col-span-4 flex flex-col items-center gap-3">
+            <div id="coverPreview" class="w-36 sm:w-40 aspect-[2/3] rounded-xl overflow-hidden shadow-md border border-paper-200 dark:border-stone-700 bg-paper-100 dark:bg-stone-800 relative flex items-center justify-center">
+              <!-- Prévia dinâmica -->
+            </div>
+            <div class="flex flex-wrap justify-center gap-1.5" id="palettePicker" title="Cor da capa automática">
+              <!-- Bolinhas de cores renderizadas via JS -->
+            </div>
+            <p class="text-[11px] text-center text-stone-500 dark:text-stone-400">Sem imagem? Uma capa tipográfica será gerada automaticamente.</p>
+          </div>
+
+          <!-- Campos do Formulário -->
+          <div class="md:col-span-8 space-y-4">
+            <div>
+              <label for="inputTitle" class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1">Título do livro *</label>
+              <input id="inputTitle" type="text" required placeholder="Ex: Dom Casmurro" class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-stone-950 border border-paper-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-petrol-500/40" />
+            </div>
+
+            <div>
+              <label for="inputAuthor" class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1">Autor(a)</label>
+              <input id="inputAuthor" type="text" placeholder="Ex: Machado de Assis" class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-stone-950 border border-paper-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-petrol-500/40" />
+            </div>
+
+            <div>
+              <label for="inputYear" class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1">Ano em que foi lido *</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="inputYear" type="number" min="1900" max="2100" required class="w-28 px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-stone-950 border border-paper-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-petrol-500/40" />
+                <div id="quickYears" class="flex flex-wrap gap-1.5">
+                  <!-- Botões rápidos de ano -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Avaliação em Estrelas (com suporte a meia estrela) -->
+            <div>
+              <label class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1">Avaliação (clique na metade esquerda para 0,5)</label>
+              <div id="starRatingInput" class="flex flex-wrap items-center gap-1 select-none">
+                <!-- Estrelas interativas renderizadas via JS -->
+              </div>
+            </div>
+
+            <!-- Fonte da Capa -->
+            <div class="space-y-2 pt-1">
+              <label class="block text-xs font-medium text-stone-700 dark:text-stone-300">Capa do livro (opcional)</label>
+              <div class="flex flex-wrap gap-2">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-paper-100 dark:bg-stone-800 hover:bg-paper-200 dark:hover:bg-stone-700 text-xs font-medium text-stone-800 dark:text-stone-200 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  Enviar foto
+                  <input id="inputCoverFile" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btnClearCover" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-paper-200 dark:border-stone-700 text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-paper-100 dark:hover:bg-stone-800 transition hidden">
+                  Remover foto
+                </button>
+              </div>
+              <input id="inputCoverUrl" type="url" placeholder="Ou cole a URL da imagem da capa (https://...)" class="w-full px-3.5 py-2 rounded-xl bg-paper-50 dark:bg-stone-950 border border-paper-200 dark:border-stone-700 text-xs focus:outline-none focus:ring-2 focus:ring-petrol-500/40" />
+            </div>
+
+            <!-- Anotações -->
+            <div>
+              <label for="inputNotes" class="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1">Anotações ou resenha</label>
+              <textarea id="inputNotes" rows="3" placeholder="O que mais marcou você nesta leitura?" class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-stone-950 border border-paper-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-petrol-500/40 resize-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-paper-200 dark:border-stone-800 flex items-center justify-end gap-2.5">
+          <button id="cancelBookModal" type="button" class="px-4 py-2.5 rounded-xl border border-paper-200 dark:border-stone-700 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-paper-100 dark:hover:bg-stone-800 transition">Cancelar</button>
+          <button id="btnSaveBook" type="submit" class="px-5 py-2.5 rounded-xl bg-petrol-600 hover:bg-petrol-700 text-white text-sm font-medium shadow-sm transition">Salvar livro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Detalhes do Livro -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-white dark:bg-stone-900 border border-paper-200 dark:border-stone-800 rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden my-auto">
+      <div id="detailContent" class="p-6 sm:p-8">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificações -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div id="toastBox" class="px-4 py-3 rounded-2xl bg-stone-900 dark:bg-paper-50 text-paper-50 dark:text-stone-900 text-sm font-medium shadow-xl flex items-center gap-2">
+      <span id="toastMessage">Ação realizada</span>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ==============================
+      // Estado Global e Configurações
+      // ==============================
+      const STORAGE_KEY = 'minha_estante_livros_v1';
+      const THEME_KEY = 'minha_estante_tema';
+      const CURRENT_YEAR = new Date().getFullYear();
+
+      const COVER_PALETTES = [
+        { id: 'petrol', from: '#1B464B', to: '#0E2427', accent: '#E59F3E' },
+        { id: 'terracotta', from: '#8F3D2E', to: '#542119', accent: '#F2C98A' },
+        { id: 'navy', from: '#24344D', to: '#141D2B', accent: '#E2B86B' },
+        { id: 'forest', from: '#2D4A3E', to: '#182A23', accent: '#DFBE7E' },
+        { id: 'plum', from: '#4D2D46', to: '#291625', accent: '#E8C597' },
+        { id: 'ochre', from: '#8A6329', to: '#4F3715', accent: '#F7E7CE' }
+      ];
+
+      const SAMPLE_BOOKS = [
+        {
+          id: 'sample-1',
+          title: 'Dom Casmurro',
+          author: 'Machado de Assis',
+          year: 2026,
+          rating: 5,
+          notes: 'Uma obra-prima sobre memória, ciúme e ambiguidade. A escrita irônica de Machado continua impecável.',
+          coverUrl: '',
+          palette: 'petrol',
+          createdAt: Date.now() - 1000 * 60 * 60 * 24 * 12
+        },
+        {
+          id: 'sample-2',
+          title: 'Cem Anos de Solidão',
+          author: 'Gabriel García Márquez',
+          year: 2025,
+          rating: 4.5,
+          notes: 'Mergulho inesquecível em Macondo. Realismo mágico em sua forma mais poética e grandiosa.',
+          coverUrl: '',
+          palette: 'terracotta',
+          createdAt: Date.now() - 1000 * 60 * 60 * 24 * 120
+        },
+        {
+          id: 'sample-3',
+          title: 'A Hora da Estrela',
+          author: 'Clarice Lispector',
+          year: 2025,
+          rating: 3.5,
+          notes: 'Curto, profundo e comovente. Macabéa é uma das personagens mais marcantes da literatura brasileira.',
+          coverUrl: '',
+          palette: 'ochre',
+          createdAt: Date.now() - 1000 * 60 * 60 * 24 * 200
+        },
+        {
+          id: 'sample-4',
+          title: '1984',
+          author: 'George Orwell',
+          year: 2024,
+          rating: 5,
+          notes: 'Distopia perturbadora e atual sobre vigilância, linguagem e controle da verdade.',
+          coverUrl: '',
+          palette: 'navy',
+          createdAt: Date.now() - 1000 * 60 * 60 * 24 * 420
+        },
+        {
+          id: 'sample-5',
+          title: 'Torto Arado',
+          author: 'Itamar Vieira Junior',
+          year: 2024,
+          rating: 4.5,
+          notes: 'História poderosa sobre família, terra e resistência no sertão baiano.',
+          coverUrl: '',
+          palette: 'forest',
+          createdAt: Date.now() - 1000 * 60 * 60 * 24 * 510
+        }
+      ];
+
+      let books = [];
+      let viewMode = 'grid';
+      let tempCoverDataUrl = '';
+      let selectedPalette = 'petrol';
+      let selectedRating = 0;
+      let hoverRating = 0;
+      let toastTimer = null;
+
+      // ==============================
+      // Referências do DOM
+      // ==============================
+      const booksContainer = document.getElementById('booksContainer');
+      const searchInput = document.getElementById('searchInput');
+      const filterYear = document.getElementById('filterYear');
+      const sortOrder = document.getElementById('sortOrder');
+      const viewGridBtn = document.getElementById('viewGrid');
+      const viewByYearBtn = document.getElementById('viewByYear');
+
+      const statTotal = document.getElementById('statTotal');
+      const statYearLabel = document.getElementById('statYearLabel');
+      const statCurrentYear = document.getElementById('statCurrentYear');
+      const statYears = document.getElementById('statYears');
+      const statAvgRating = document.getElementById('statAvgRating');
+
+      const bookModal = document.getElementById('bookModal');
+      const bookForm = document.getElementById('bookForm');
+      const modalTitle = document.getElementById('modalTitle');
+      const bookIdInput = document.getElementById('bookId');
+      const inputTitle = document.getElementById('inputTitle');
+      const inputAuthor = document.getElementById('inputAuthor');
+      const inputYear = document.getElementById('inputYear');
+      const inputCoverFile = document.getElementById('inputCoverFile');
+      const inputCoverUrl = document.getElementById('inputCoverUrl');
+      const btnClearCover = document.getElementById('btnClearCover');
+      const inputNotes = document.getElementById('inputNotes');
+      const coverPreview = document.getElementById('coverPreview');
+      const palettePicker = document.getElementById('palettePicker');
+      const quickYears = document.getElementById('quickYears');
+      const starRatingInput = document.getElementById('starRatingInput');
+
+      const detailModal = document.getElementById('detailModal');
+      const detailContent = document.getElementById('detailContent');
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+
+      // ==============================
+      // Utilitários
+      // ==============================
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getPalette(id) {
+        return COVER_PALETTES.find(p => p.id === id) || COVER_PALETTES[0];
+      }
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      function formatRatingPt(value) {
+        return Number(value).toFixed(1).replace('.', ',');
+      }
+
+      function renderStarSvg(fillType, size = 'w-3.5 h-3.5') {
+        const starPath = 'M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z';
+        if (fillType === 'full') {
+          return `<svg class="${size} text-amberwarm-400" fill="currentColor" viewBox="0 0 20 20"><path d="${starPath}"/></svg>`;
+        }
+        if (fillType === 'half') {
+          const gradId = 'half-' + Math.random().toString(36).slice(2, 10);
+          return `<svg class="${size}" viewBox="0 0 20 20">
+            <defs>
+              <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="50%" stop-color="#E59F3E" />
+                <stop offset="50%" stop-color="currentColor" stop-opacity="0.28" />
+              </linearGradient>
+            </defs>
+            <path class="text-stone-400 dark:text-stone-600" fill="url(#${gradId})" d="${starPath}"/>
+          </svg>`;
+        }
+        return `<svg class="${size} text-stone-300 dark:text-stone-700" fill="currentColor" viewBox="0 0 20 20"><path d="${starPath}"/></svg>`;
+      }
+
+      function renderStarsHtml(rating, size = 'w-3.5 h-3.5', showNumber = false) {
+        const val = Number(rating);
+        if (!val || val <= 0) return '';
+        let html = `<div class="inline-flex items-center gap-0.5" aria-label="Avaliação: ${formatRatingPt(val)} de 5 estrelas">`;
+        for (let i = 1; i <= 5; i++) {
+          if (val >= i) {
+            html += renderStarSvg('full', size);
+          } else if (val >= i - 0.5) {
+            html += renderStarSvg('half', size);
+          } else {
+            html += renderStarSvg('empty', size);
+          }
+        }
+        if (showNumber) {
+          html += `<span class="ml-1.5 text-[11px] font-medium text-stone-500 dark:text-stone-400 tabular-nums">${formatRatingPt(val)}</span>`;
+        }
+        html += '</div>';
+        return html;
+      }
+
+      function renderTypographicInner(book, isLarge) {
+        const pal = getPalette(book.palette);
+        const titleClass = isLarge ? 'text-xl sm:text-2xl leading-snug' : 'text-sm sm:text-base leading-snug line-clamp-4';
+        const authorClass = isLarge ? 'text-xs sm:text-sm' : 'text-[10px] sm:text-xs line-clamp-2';
+        return `
+          <div class="absolute inset-2 border rounded-md pointer-events-none opacity-25" style="border-color:${pal.accent}"></div>
+          <div class="text-[9px] uppercase tracking-[0.2em] opacity-75 font-medium" style="color:${pal.accent}">
+            ${escapeHtml(book.year || '')}
+          </div>
+          <div class="my-auto px-1">
+            <p class="font-serif font-semibold text-paper-50 drop-shadow-sm ${titleClass}">${escapeHtml(book.title || 'Sem título')}</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="w-6 h-px mx-auto opacity-60" style="background:${pal.accent}"></div>
+            <p class="font-sans text-paper-100/90 uppercase tracking-wider font-medium ${authorClass}">${escapeHtml(book.author || 'Autor')}</p>
+          </div>
+        `;
+      }
+
+      function renderCoverMarkup(book, isLarge = false) {
+        const src = book.coverUrl || '';
+        const pal = getPalette(book.palette);
+        if (src) {
+          return `<img src="${escapeHtml(src)}" alt="Capa de ${escapeHtml(book.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div style="display:none; background: linear-gradient(145deg, ${pal.from}, ${pal.to});" class="w-full h-full p-4 flex-col justify-between text-center select-none relative overflow-hidden">
+                    ${renderTypographicInner(book, isLarge)}
+                  </div>`;
+        }
+        return `<div style="background: linear-gradient(145deg, ${pal.from}, ${pal.to});" class="w-full h-full p-4 sm:p-5 flex flex-col justify-between text-center select-none relative overflow-hidden">
+                  ${renderTypographicInner(book, isLarge)}
+                </div>`;
+      }
+
+      // ==============================
+      // Persistência (localStorage)
+      // ==============================
+      function loadBooks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              books = parsed;
+              return;
+            }
+          }
+        } catch (e) {
+          console.error('Erro ao carregar livros:', e);
+        }
+        books = [...SAMPLE_BOOKS];
+        saveBooks();
+      }
+
+      function saveBooks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        } catch (e) {
+          showToast('Atenção: limite de armazenamento local atingido.');
+        }
+      }
+
+      // ==============================
+      // Tema Claro / Escuro
+      // ==============================
+      function initTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          console.warn('Não foi possível ler o tema salvo.', e);
+        }
+        document.getElementById('btnTheme').addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+          } catch (e) {}
+        });
+      }
+
+      // ==============================
+      // Renderização Principal
+      // ==============================
+      function updateStatsAndYearFilter() {
+        statYearLabel.textContent = CURRENT_YEAR;
+        statTotal.textContent = books.length;
+        statCurrentYear.textContent = books.filter(b => Number(b.year) === CURRENT_YEAR).length;
+
+        const uniqueYears = [...new Set(books.map(b => Number(b.year)).filter(Boolean))].sort((a, b) => b - a);
+        statYears.textContent = uniqueYears.length;
+
+        const ratedBooks = books.filter(b => Number(b.rating) > 0);
+        if (ratedBooks.length > 0) {
+          const avg = ratedBooks.reduce((sum, b) => sum + Number(b.rating), 0) / ratedBooks.length;
+          statAvgRating.textContent = formatRatingPt(avg);
+        } else {
+          statAvgRating.textContent = '—';
+        }
+
+        const prevSelected = filterYear.value;
+        filterYear.innerHTML = '<option value="all">Todos os anos</option>' +
+          uniqueYears.map(y => `<option value="${y}">${y}</option>`).join('');
+        filterYear.value = uniqueYears.map(String).includes(prevSelected) ? prevSelected : 'all';
+      }
+
+      function getFilteredSortedBooks() {
+        const query = searchInput.value.trim().toLowerCase();
+        const yearVal = filterYear.value;
+        const sortVal = sortOrder.value;
+
+        const list = books.filter(book => {
+          const matchesQuery = !query ||
+            (book.title || '').toLowerCase().includes(query) ||
+            (book.author || '').toLowerCase().includes(query);
+          const matchesYear = yearVal === 'all' || String(book.year) === yearVal;
+          return matchesQuery && matchesYear;
+        });
+
+        list.sort((a, b) => {
+          if (sortVal === 'year_desc') return (Number(b.year) - Number(a.year)) || ((b.createdAt || 0) - (a.createdAt || 0));
+          if (sortVal === 'year_asc') return (Number(a.year) - Number(b.year)) || ((a.createdAt || 0) - (b.createdAt || 0));
+          if (sortVal === 'title_asc') return (a.title || '').localeCompare(b.title || '', 'pt-BR');
+          if (sortVal === 'rating_desc') return (Number(b.rating || 0) - Number(a.rating || 0)) || (Number(b.year) - Number(a.year));
+          return 0;
+        });
+
+        return list;
+      }
+
+      function createBookCardHtml(book) {
+        return `
+          <article data-book-id="${escapeHtml(book.id)}" class="book-card group cursor-pointer flex flex-col">
+            <div class="relative aspect-[2/3] w-full rounded-xl overflow-hidden shadow-md group-hover:shadow-xl group-hover:-translate-y-1 transition-all duration-300 border border-paper-200/80 dark:border-stone-800 bg-paper-100 dark:bg-stone-800">
+              ${renderCoverMarkup(book)}
+              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-stone-950/75 backdrop-blur-sm text-paper-50 text-[11px] font-semibold tracking-wide shadow">
+                ${escapeHtml(String(book.year))}
+              </span>
+            </div>
+            <div class="pt-2.5 px-0.5 space-y-0.5">
+              <h3 class="font-serif font-semibold text-sm sm:text-[15px] text-stone-900 dark:text-paper-50 leading-snug line-clamp-2 group-hover:text-petrol-600 dark:group-hover:text-amberwarm-400 transition-colors">
+                ${escapeHtml(book.title)}
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-stone-400 truncate">${escapeHtml(book.author || 'Autor não informado')}</p>
+              <div class="pt-0.5">${renderStarsHtml(book.rating, 'w-3.5 h-3.5', true)}</div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderBooks() {
+        updateStatsAndYearFilter();
+        const filtered = getFilteredSortedBooks();
+
+        if (filtered.length === 0) {
+          booksContainer.innerHTML = `
+            <div class="bg-white dark:bg-stone-900 border border-dashed border-paper-300 dark:border-stone-700 rounded-3xl p-12 text-center">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-paper-100 dark:bg-stone-800 text-stone-400 flex items-center justify-center mb-4">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </div>
+              <h3 class="font-serif text-lg font-semibold text-stone-800 dark:text-paper-50">Nenhum livro encontrado</h3>
+              <p class="text-sm text-stone-500 dark:text-stone-400 mt-1 mb-5">Tente ajustar os filtros ou adicione uma nova leitura à sua estante.</p>
+              <button id="btnEmptyAddBook" type="button" class="px-4 py-2.5 rounded-xl bg-petrol-600 hover:bg-petrol-700 text-white text-sm font-medium transition shadow-sm">
+                + Adicionar livro
+              </button>
+            </div>
+          `;
+          const emptyBtn = document.getElementById('btnEmptyAddBook');
+          if (emptyBtn) emptyBtn.addEventListener('click', openAddModal);
+          return;
+        }
+
+        if (viewMode === 'grid') {
+          booksContainer.innerHTML = `
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-4 gap-y-7 sm:gap-x-6 sm:gap-y-8">
+              ${filtered.map(createBookCardHtml).join('')}
+            </div>
+          `;
+        } else {
+          const groups = {};
+          filtered.forEach(b => {
+            const y = String(b.year || 'Sem ano');
+            if (!groups[y]) groups[y] = [];
+            groups[y].push(b);
+          });
+          const sortedYears = Object.keys(groups).sort((a, b) => {
+            return sortOrder.value === 'year_asc' ? Number(a) - Number(b) : Number(b) - Number(a);
+          });
+
+          booksContainer.innerHTML = `<div class="space-y-10">` + sortedYears.map(year => {
+            const list = groups[year];
+            const label = list.length === 1 ? '1 livro lido' : `${list.length} livros lidos`;
+            return `
+              <div class="space-y-4">
+                <div class="flex items-baseline justify-between border-b border-paper-200 dark:border-stone-800 pb-2.5">
+                  <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-paper-50">${escapeHtml(year)}</h2>
+                  <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-paper-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300">${label}</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-4 gap-y-7 sm:gap-x-6 sm:gap-y-8">
+                  ${list.map(createBookCardHtml).join('')}
+                </div>
+              </div>
+            `;
+          }).join('') + `</div>`;
+        }
+
+        booksContainer.querySelectorAll('.book-card').forEach(card => {
+          card.addEventListener('click', () => {
+            openDetailModal(card.getAttribute('data-book-id'));
+          });
+        });
+      }
+
+      // ==============================
+      // Modal Adicionar / Editar
+      // ==============================
+      function renderPalettePicker() {
+        palettePicker.innerHTML = COVER_PALETTES.map(pal => `
+          <button type="button" data-palette="${pal.id}" aria-label="Selecionar paleta ${pal.id}" class="w-6 h-6 rounded-full transition transform hover:scale-110 ring-2 ${selectedPalette === pal.id ? 'ring-stone-900 dark:ring-white ring-offset-2 dark:ring-offset-stone-900' : 'ring-transparent'}" style="background: linear-gradient(135deg, ${pal.from}, ${pal.to});"></button>
+        `).join('');
+        palettePicker.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedPalette = btn.getAttribute('data-palette');
+            renderPalettePicker();
+            updateCoverPreview();
+          });
+        });
+      }
+
+      function renderQuickYears() {
+        const years = [CURRENT_YEAR, CURRENT_YEAR - 1, CURRENT_YEAR - 2, CURRENT_YEAR - 3];
+        quickYears.innerHTML = years.map(y => `
+          <button type="button" data-year="${y}" class="px-2.5 py-1.5 rounded-lg border border-paper-200 dark:border-stone-700 bg-paper-50 dark:bg-stone-950 hover:bg-petrol-50 dark:hover:bg-petrol-900/40 text-xs font-medium text-stone-700 dark:text-stone-300 transition">${y}</button>
+        `).join('');
+        quickYears.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            inputYear.value = btn.getAttribute('data-year');
+            updateCoverPreview();
+          });
+        });
+      }
+
+      function renderStarRatingInput() {
+        const displayVal = hoverRating > 0 ? hoverRating : selectedRating;
+        let html = '<div class="flex items-center gap-0.5" id="starsTrack">';
+        for (let i = 1; i <= 5; i++) {
+          let fillType = 'empty';
+          if (displayVal >= i) fillType = 'full';
+          else if (displayVal >= i - 0.5) fillType = 'half';
+
+          html += `<div class="relative w-8 h-8 flex items-center justify-center">
+            <div class="pointer-events-none flex items-center justify-center">
+              ${renderStarSvg(fillType, 'w-7 h-7')}
+            </div>
+            <button type="button" data-star="${i - 0.5}" aria-label="${formatRatingPt(i - 0.5)} estrelas" class="absolute inset-y-0 left-0 w-1/2 cursor-pointer focus:outline-none"></button>
+            <button type="button" data-star="${i}" aria-label="${formatRatingPt(i)} estrelas" class="absolute inset-y-0 right-0 w-1/2 cursor-pointer focus:outline-none"></button>
+          </div>`;
+        }
+        html += '</div>';
+
+        if (displayVal > 0) {
+          html += `<span class="ml-2 text-xs font-semibold text-stone-700 dark:text-stone-200 tabular-nums">${formatRatingPt(displayVal)} / 5</span>`;
+        } else {
+          html += `<span class="ml-2 text-xs text-stone-400">Sem nota</span>`;
+        }
+
+        if (selectedRating > 0) {
+          html += `<button type="button" id="btnClearRating" class="ml-2 text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 underline">limpar</button>`;
+        }
+
+        starRatingInput.innerHTML = html;
+
+        const track = document.getElementById('starsTrack');
+        if (track) {
+          track.addEventListener('mouseleave', () => {
+            if (hoverRating !== 0) {
+              hoverRating = 0;
+              renderStarRatingInput();
+            }
+          });
+
+          track.querySelectorAll('button[data-star]').forEach(btn => {
+            const val = Number(btn.getAttribute('data-star'));
+            btn.addEventListener('mouseenter', () => {
+              if (hoverRating !== val) {
+                hoverRating = val;
+                renderStarRatingInput();
+              }
+            });
+            btn.addEventListener('click', () => {
+              selectedRating = val;
+              hoverRating = 0;
+              renderStarRatingInput();
+            });
+          });
+        }
+
+        const clearBtn = document.getElementById('btnClearRating');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            selectedRating = 0;
+            hoverRating = 0;
+            renderStarRatingInput();
+          });
+        }
+      }
+
+      function updateCoverPreview() {
+        const effectiveCover = tempCoverDataUrl || inputCoverUrl.value.trim();
+        btnClearCover.classList.toggle('hidden', !effectiveCover);
+        coverPreview.innerHTML = renderCoverMarkup({
+          title: inputTitle.value.trim() || 'Título do Livro',
+          author: inputAuthor.value.trim() || 'Nome do Autor',
+          year: inputYear.value || CURRENT_YEAR,
+          coverUrl: effectiveCover,
+          palette: selectedPalette
+        }, false);
+      }
+
+      function openAddModal() {
+        bookForm.reset();
+        bookIdInput.value = '';
+        modalTitle.textContent = 'Adicionar novo livro';
+        inputYear.value = CURRENT_YEAR;
+        tempCoverDataUrl = '';
+        selectedPalette = COVER_PALETTES[Math.floor(Math.random() * COVER_PALETTES.length)].id;
+        selectedRating = 0;
+        hoverRating = 0;
+
+        renderPalettePicker();
+        renderQuickYears();
+        renderStarRatingInput();
+        updateCoverPreview();
+
+        bookModal.classList.remove('hidden');
+        bookModal.classList.add('flex');
+        setTimeout(() => inputTitle.focus(), 50);
+      }
+
+      function openEditModal(book) {
+        closeDetailModal();
+        bookIdInput.value = book.id;
+        modalTitle.textContent = 'Editar livro';
+        inputTitle.value = book.title || '';
+        inputAuthor.value = book.author || '';
+        inputYear.value = book.year || CURRENT_YEAR;
+        inputNotes.value = book.notes || '';
+        selectedPalette = book.palette || 'petrol';
+        selectedRating = Number(book.rating || 0);
+        hoverRating = 0;
+
+        if (book.coverUrl && book.coverUrl.startsWith('data:')) {
+          tempCoverDataUrl = book.coverUrl;
+          inputCoverUrl.value = '';
+        } else {
+          tempCoverDataUrl = '';
+          inputCoverUrl.value = book.coverUrl || '';
+        }
+
+        renderPalettePicker();
+        renderQuickYears();
+        renderStarRatingInput();
+        updateCoverPreview();
+
+        bookModal.classList.remove('hidden');
+        bookModal.classList.add('flex');
+      }
+
+      function closeBookModal() {
+        bookModal.classList.add('hidden');
+        bookModal.classList.remove('flex');
+      }
+
+      // ==============================
+      // Modal de Detalhes
+      // ==============================
+      function openDetailModal(bookId) {
+        const book = books.find(b => b.id === bookId);
+        if (!book) return;
+
+        detailContent.innerHTML = `
+          <div class="flex flex-col sm:flex-row gap-6">
+            <div class="w-40 sm:w-44 aspect-[2/3] mx-auto sm:mx-0 shrink-0 rounded-2xl overflow-hidden shadow-lg border border-paper-200 dark:border-stone-700 bg-paper-100 dark:bg-stone-800">
+              ${renderCoverMarkup(book, true)}
+            </div>
+            <div class="flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-petrol-50 dark:bg-petrol-900/40 text-petrol-700 dark:text-petrol-100 text-xs font-semibold">
+                    Lido em ${escapeHtml(String(book.year))}
+                  </span>
+                  <button id="closeDetailBtn" type="button" aria-label="Fechar detalhes" class="p-1.5 rounded-lg text-stone-400 hover:bg-paper-100 dark:hover:bg-stone-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <h2 class="font-serif text-2xl font-semibold text-stone-900 dark:text-paper-50 mt-3 leading-snug">${escapeHtml(book.title)}</h2>
+                <p class="text-sm text-stone-600 dark:text-stone-400 mt-0.5">${escapeHtml(book.author || 'Autor não informado')}</p>
+                ${book.rating ? `<div class="mt-3 flex items-center gap-2">${renderStarsHtml(book.rating, 'w-5 h-5')}<span class="text-sm font-semibold text-stone-700 dark:text-stone-200 tabular-nums">${formatRatingPt(book.rating)} / 5</span></div>` : ''}
+                ${book.notes ? `
+                  <div class="mt-4 p-3.5 rounded-2xl bg-paper-50 dark:bg-stone-950 border border-paper-200 dark:border-stone-800">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1">Anotações</p>
+                    <p class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed whitespace-pre-line">${escapeHtml(book.notes)}</p>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="pt-4 border-t border-paper-200 dark:border-stone-800 flex items-center justify-between gap-2">
+                <button id="btnDeleteBook" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  Excluir
+                </button>
+                <div class="flex items-center gap-2">
+                  <button id="btnCloseDetailFooter" type="button" class="px-3.5 py-2 rounded-xl border border-paper-200 dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-300 hover:bg-paper-100 dark:hover:bg-stone-800 transition">
+                    Fechar
+                  </button>
+                  <button id="btnEditBook" type="button" class="px-4 py-2 rounded-xl bg-petrol-600 hover:bg-petrol-700 text-white text-xs font-medium shadow-sm transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    Editar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        detailModal.classList.remove('hidden');
+        detailModal.classList.add('flex');
+
+        document.getElementById('closeDetailBtn').addEventListener('click', closeDetailModal);
+        document.getElementById('btnCloseDetailFooter').addEventListener('click', closeDetailModal);
+        document.getElementById('btnEditBook').addEventListener('click', () => openEditModal(book));
+
+        const deleteBtn = document.getElementById('btnDeleteBook');
+        let confirmDelete = false;
+        deleteBtn.addEventListener('click', () => {
+          if (!confirmDelete) {
+            confirmDelete = true;
+            deleteBtn.textContent = 'Confirmar exclusão?';
+            deleteBtn.classList.add('bg-red-600', 'text-white', 'dark:text-white');
+            deleteBtn.classList.remove('text-red-600', 'dark:text-red-400');
+            return;
+          }
+          books = books.filter(b => b.id !== book.id);
+          saveBooks();
+          closeDetailModal();
+          renderBooks();
+          showToast('Livro removido da estante.');
+        });
+      }
+
+      function closeDetailModal() {
+        detailModal.classList.add('hidden');
+        detailModal.classList.remove('flex');
+      }
+
+      // ==============================
+      // Exportar / Importar JSON
+      // ==============================
+      function exportBackup() {
+        const dataStr = JSON.stringify(books, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `minha-estante-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exportado com sucesso!');
+      }
+
+      function importBackup(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!Array.isArray(parsed)) throw new Error('Formato inválido');
+            books = parsed.filter(item => item && item.title).map(item => ({
+              id: item.id || ('bk-' + Date.now() + Math.random().toString(36).slice(2, 6)),
+              title: String(item.title),
+              author: item.author ? String(item.author) : '',
+              year: Number(item.year) || CURRENT_YEAR,
+              rating: Number(item.rating) || 0,
+              notes: item.notes ? String(item.notes) : '',
+              coverUrl: item.coverUrl ? String(item.coverUrl) : '',
+              palette: item.palette || 'petrol',
+              createdAt: item.createdAt || Date.now()
+            }));
+            saveBooks();
+            renderBooks();
+            showToast(`${books.length} livros importados com sucesso!`);
+          } catch (err) {
+            showToast('Erro ao importar: arquivo JSON inválido.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ==============================
+      // Salvar Livro (Click e Submit)
+      // ==============================
+      function handleSaveBook(e) {
+        if (e) e.preventDefault();
+
+        const title = inputTitle.value.trim();
+        const yearVal = Number(inputYear.value);
+
+        if (!title) {
+          showToast('Informe o título do livro.');
+          inputTitle.focus();
+          return;
+        }
+        if (!yearVal || yearVal < 1900 || yearVal > 2100) {
+          showToast('Informe um ano válido entre 1900 e 2100.');
+          inputYear.focus();
+          return;
+        }
+
+        const id = bookIdInput.value;
+        const bookData = {
+          id: id || ('bk-' + Date.now() + Math.random().toString(36).slice(2, 6)),
+          title: title,
+          author: inputAuthor.value.trim(),
+          year: yearVal,
+          rating: selectedRating,
+          notes: inputNotes.value.trim(),
+          coverUrl: tempCoverDataUrl || inputCoverUrl.value.trim(),
+          palette: selectedPalette,
+          createdAt: id ? (books.find(b => b.id === id)?.createdAt || Date.now()) : Date.now()
+        };
+
+        if (id) {
+          books = books.map(b => b.id === id ? bookData : b);
+          showToast('Livro atualizado!');
+        } else {
+          books.unshift(bookData);
+          showToast('Livro adicionado à sua estante!');
+        }
+
+        saveBooks();
+        closeBookModal();
+        renderBooks();
+      }
+
+      // ==============================
+      // Eventos Globais
+      // ==============================
+      function bindEvents() {
+        document.getElementById('btnAddBook').addEventListener('click', openAddModal);
+        document.getElementById('closeBookModal').addEventListener('click', closeBookModal);
+        document.getElementById('cancelBookModal').addEventListener('click', closeBookModal);
+
+        bookModal.addEventListener('click', (e) => {
+          if (e.target === bookModal) closeBookModal();
+        });
+        detailModal.addEventListener('click', (e) => {
+          if (e.target === detailModal) closeDetailModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeBookModal();
+            closeDetailModal();
+          }
+        });
+
+        [inputTitle, inputAuthor, inputYear, inputCoverUrl].forEach(el => {
+          el.addEventListener('input', () => {
+            if (el === inputCoverUrl && inputCoverUrl.value.trim()) {
+              tempCoverDataUrl = '';
+            }
+            updateCoverPreview();
+          });
+        });
+
+        inputCoverFile.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            tempCoverDataUrl = ev.target.result;
+            inputCoverUrl.value = '';
+            updateCoverPreview();
+          };
+          reader.readAsDataURL(file);
+        });
+
+        btnClearCover.addEventListener('click', () => {
+          tempCoverDataUrl = '';
+          inputCoverUrl.value = '';
+          inputCoverFile.value = '';
+          updateCoverPreview();
+        });
+
+        bookForm.addEventListener('submit', handleSaveBook);
+        document.getElementById('btnSaveBook').addEventListener('click', handleSaveBook);
+
+        searchInput.addEventListener('input', renderBooks);
+        filterYear.addEventListener('change', renderBooks);
+        sortOrder.addEventListener('change', renderBooks);
+
+        viewGridBtn.addEventListener('click', () => {
+          viewMode = 'grid';
+          viewGridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-white shadow-sm';
+          viewByYearBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white';
+          renderBooks();
+        });
+
+        viewByYearBtn.addEventListener('click', () => {
+          viewMode = 'year';
+          viewByYearBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-white shadow-sm';
+          viewGridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white';
+          renderBooks();
+        });
+
+        document.getElementById('btnExport').addEventListener('click', exportBackup);
+        document.getElementById('inputImport').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) importBackup(file);
+          e.target.value = '';
+        });
+      }
+
+      // Inicialização
+      initTheme();
+      loadBooks();
+      bindEvents();
+      renderBooks();
+    });
+  </script>
+</body>
+</html>
